@@ -7,8 +7,8 @@
   "secureProperties": [],
   "supportedJavaVersions": [],
   "redeploymentEnabled": true,
-  "name": "com.ntn:ntn-jpn-master-jde-sf-sync-app:1.1.0-rc15",
-  "minMuleVersion": "4.8.0",
+  "name": "com.ntn:ntn-jpn-master-jde-sf-sync-app",
+  "minMuleVersion": "4.9.0",
   "requiredProduct": "MULE_EE",
   "classLoaderModelLoaderDescriptor": {
     "id": "mule",
@@ -34,12 +34,42 @@
         "properties/qa-properties.yaml",
         "properties/qa-secure-properties.yaml",
         "properties/uat-properties.yaml",
-        "properties/uat-secure-properties.yaml"
+        "properties/uat-secure-properties.yaml",
+        "dw/util/Math.dwl",
+        "dw/test/internal/Utils.dwl",
+        "META-INF/dw-extensions.dwl",
+        "dw/System.dwl",
+        "dw/core/Binaries.dwl",
+        "dw/core/Types.dwl",
+        "dw/core/Numbers.dwl",
+        "dw/util/Diff.dwl",
+        "dw/test/Asserts.dwl",
+        "dw/core/URL.dwl",
+        "dw/util/Timer.dwl",
+        "dw/core/Dates.dwl",
+        "ndjson/dataformat/NDJson.dwl",
+        "dw/Crypto.dwl",
+        "dw/extension/DataFormat.dwl",
+        "dw/core/Periods.dwl",
+        "dw/core/Objects.dwl",
+        "dw/util/Coercions.dwl",
+        "dw/core/Arrays.dwl",
+        "dw/util/Tree.dwl",
+        "dw/core/Strings.dwl",
+        "MunitTools.dwl",
+        "dw/module/Multipart.dwl",
+        "dw/Runtime.dwl",
+        "dw/java/internal/Reflection.dwl",
+        "dw/Core.dwl",
+        "dw/util/Values.dwl"
       ]
     }
   },
   "bundleDescriptorLoader": {
     "id": "mule",
     "attributes": {}
-  }
+  },
+  "javaSpecificationVersions": [
+    "17"
+  ]
 }
