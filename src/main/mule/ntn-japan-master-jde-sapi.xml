@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:email="http://www.mulesoft.org/schema/mule/email"
-	xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking" xmlns:http="http://www.mulesoft.org/schema/mule/http"
-	xmlns:salesforce-composite="http://www.mulesoft.org/schema/mule/salesforce-composite"
-	xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:batch="http://www.mulesoft.org/schema/mule/batch" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+<mule xmlns:outlook365="http://www.mulesoft.org/schema/mule/outlook365"
+	xmlns:email="http://www.mulesoft.org/schema/mule/email" xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:salesforce-composite="http://www.mulesoft.org/schema/mule/salesforce-composite" xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:batch="http://www.mulesoft.org/schema/mule/batch" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
 http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
@@ -13,7 +13,8 @@ http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/ba
 http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
 http://www.mulesoft.org/schema/mule/salesforce-composite http://www.mulesoft.org/schema/mule/salesforce-composite/current/mule-salesforce-composite.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
-http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/mule/ee/tracking/current/mule-tracking-ee.xsd">
+http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/mule/ee/tracking/current/mule-tracking-ee.xsd
+http://www.mulesoft.org/schema/mule/outlook365 http://www.mulesoft.org/schema/mule/outlook365/current/mule-outlook365.xsd">
 	<flow name="ntn-japan-master-jde-sapiFlow-new" doc:id="578c10aa-2bf5-4b95-9baa-1d07c8c7d1f8" initialState="started">
 
 		<scheduler doc:name="Scheduler" doc:id="044f123d-8c62-4422-9421-1c91f4bb05a5" >
@@ -275,13 +276,13 @@ payload]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
 		<async doc:name="Async" doc:id="ab239847-d74f-4caa-8124-6f5284669901" >
-			<email:send doc:name="Send" doc:id="0d767b32-00ca-418c-bfa4-7659b518cb20" subject="#[&quot;E-mail Notification:&quot; ++  p('app.env') ++ &quot;*** JAPAN-MASTER Update Report for : &quot; ++ p('app.name')  ++&quot;-&quot; ++ p('app.env')]" toAddresses="#[p('smtp.to') splitBy &quot;,&quot;]" config-ref="NTN_SMTP">
+			<!-- [STUDIO:"Send"]<email:send doc:name="Send" doc:id="0d767b32-00ca-418c-bfa4-7659b518cb20" subject="#[&quot;E-mail Notification:&quot; ++  p('app.env') ++ &quot;*** JAPAN-MASTER Update Report for : &quot; ++ p('app.name')  ++&quot;-&quot; ++ p('app.env')&#93;" toAddresses="#[p('smtp.to') splitBy &quot;,&quot;&#93;" config-ref="NTN_SMTP">
 			<email:body contentType="text/html" encoding="UTF-8">
 				<email:content><![CDATA[#[%dw 2.0
 output application/xml
 skipNullOn="everywhere"
 
----
+&#45;&#45;-
 {
     "html":{
         "body":{
@@ -295,15 +296,49 @@ skipNullOn="everywhere"
                 }
             }
         }
-    }]]]></email:content>
+    }&#93;&#93;&#93;></email:content>
 				</email:body>
 			<email:attachments><![CDATA[#[%dw 2.0
 output application/csv
----
+&#45;&#45;-
 {
 	"updatePayload.csv": vars.updatePayload,
-	"updateResponse.json" : vars.updateResponse }]]]></email:attachments>
-			</email:send>
+	"updateResponse.json" : vars.updateResponse }&#93;&#93;&#93;></email:attachments>
+			</email:send> [STUDIO] -->
+			<outlook365:send-mail doc:name="Send mail" doc:id="e8d19fd0-8180-420e-9d45-976940a7ca4a" config-ref="Outlook365_Outlook365_Config" userId="${outlook.user}">
+				<outlook365:message ><![CDATA[#[%dw 2.0
+import toBase64 from dw::core::Binaries
+output application/json
+---
+{
+    "message": {
+    "subject": "E-mail Notification:" ++ p('app.env') ++ " *** JAPAN-MASTER Update Report for : " ++ p('app.name') ++ "-" ++ p('app.env'),
+    "body": {
+        "contentType": "HTML",
+        "content": "<html><body><div class=\"total\"><div class=\"content\"><p>Hi,</p><p>Greetings!!!</p><p>Please check the UPDATE JAPAN-Master records attached</p></div></div></body></html>"
+    },
+    "toRecipients": (p('smtp.to') splitBy ",") map (addr) -> {
+        "emailAddress": {
+            "address": trim(addr)
+        }
+    },
+    "saveToSentItems": true,
+    "attachments": [
+        {
+            "@odata.type": "#microsoft.graph.fileAttachment",
+            "name": "updatePayload.csv",
+            "contentType": "text/csv",
+            "contentBytes": toBase64(write(vars.updatePayload, "application/csv", {"header": true}) as Binary)
+        },
+        {
+            "@odata.type": "#microsoft.graph.fileAttachment",
+            "name": "updateResponse.json",
+            "contentType": "application/json",
+            "contentBytes": toBase64(write(vars.updateResponse, "application/json") as Binary)
+        }
+    ]
+}}]]]></outlook365:message>
+			</outlook365:send-mail>
 		</async>
 		<logger level="INFO" doc:name="payload to send on email" doc:id="dbe7726c-d5eb-45d6-8daf-715005b73908" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{"payload to send on email" : vars.updateResponse}]' />
 		
@@ -356,13 +391,13 @@ else (payload.items filter ((item, index) -> item.exception != null) map(item,in
 			</ee:variables>
 		</ee:transform>
 		<async doc:name="Async" doc:id="b3bb02e5-cd90-404b-b66d-9c989d1f32b2" >
-			<email:send doc:name="Send" doc:id="dfdc9ddf-2d91-4b8c-af8b-66cabbde740f" subject="#[&quot;*** E-mail Notification:&quot;++ p('app.env')++ &quot;*** JAPAN-MASTER Create Report for : &quot; ++ p('app.name') ++&quot;-&quot; ++ p('app.env')]" toAddresses="#[p('smtp.to') splitBy &quot;,&quot;]" config-ref="NTN_SMTP">
+			<!-- [STUDIO:"Send"]<email:send doc:name="Send" doc:id="dfdc9ddf-2d91-4b8c-af8b-66cabbde740f" subject="#[&quot;*** E-mail Notification:&quot;++ p('app.env')++ &quot;*** JAPAN-MASTER Create Report for : &quot; ++ p('app.name') ++&quot;-&quot; ++ p('app.env')&#93;" toAddresses="#[p('smtp.to') splitBy &quot;,&quot;&#93;" config-ref="NTN_SMTP">
 			<email:body contentType="text/html" encoding="UTF-8">
 				<email:content><![CDATA[#[%dw 2.0
 output application/xml
 skipNullOn="everywhere"
 
----
+&#45;&#45;-
 {
     "html":{
         "body":{
@@ -376,15 +411,49 @@ skipNullOn="everywhere"
                 }
             }
         }
-    }]]]></email:content>
+    }&#93;&#93;&#93;></email:content>
 			</email:body>
 			<email:attachments><![CDATA[#[%dw 2.0
 output application/csv
----
+&#45;&#45;-
 {
 	"createPB.csv": vars.createPB,
-	 "createResponse.json" : vars.createResponse }]]]></email:attachments>
-		</email:send>
+	 "createResponse.json" : vars.createResponse }&#93;&#93;&#93;></email:attachments>
+		</email:send> [STUDIO] -->
+			<outlook365:send-mail doc:name="Send mail" doc:id="103d080b-b986-4c6e-8f0e-8df510fcbff8" config-ref="Outlook365_Outlook365_Config" userId="${outlook.user}">
+				<outlook365:message ><![CDATA[#[%dw 2.0
+import toBase64 from dw::core::Binaries
+output application/json
+---
+{
+    "message": {
+    "subject": "*** E-mail Notification:" ++ p('app.env') ++ " *** JAPAN-MASTER Create Report for : " ++ p('app.name') ++ "-" ++ p('app.env'),
+    "body": {
+        "contentType": "HTML",
+        "content": "<html><body><div class=\"total\"><div class=\"content\"><p>Hi,</p><p>Greetings!!!</p><p>Please check the Create JAPAN-Master records attached</p></div></div></body></html>"
+    },
+    "toRecipients": (p('smtp.to') splitBy ",") map (addr) -> {
+        "emailAddress": {
+            "address": trim(addr)
+        }
+    },
+    "saveToSentItems": true,
+    "attachments": [
+        {
+            "@odata.type": "#microsoft.graph.fileAttachment",
+            "name": "createPayload.csv",
+            "contentType": "text/csv",
+            "contentBytes": toBase64(write(vars.createPayload, "application/csv", {"header": true}) as Binary)
+        },
+        {
+            "@odata.type": "#microsoft.graph.fileAttachment",
+            "name": "createResponse.json",
+            "contentType": "application/json",
+            "contentBytes": toBase64(write(vars.createResponse, "application/json") as Binary)
+        }
+    ]
+}}]]]></outlook365:message>
+			</outlook365:send-mail>
 		</async>
 		<logger level="INFO" doc:name="Logger" doc:id="3015cb33-f7a5-41aa-b7e4-6fd2fbb013fb" message='#[%dw 2.0&#10;output application/json&#10;---&#10;if (payload.successful == true) {&#10;  (payload."items" map() -&gt; {&#10;  "Workflow": "JPN Master Create",&#10;	product2Id: $.id,&#10;	message: "success : " ++ $.payload.success ++ ""&#10;})&#10;}&#10;else (payload.items map() -&gt; {&#10;  "Workflow": "JPN Master Create",&#10;	failedId: $.id,&#10;	message: $.message&#10;	&#10;})]' />
 		<ee:transform doc:name="map-product2id" doc:id="95eec4ca-7a3e-4bc4-8c92-e1e3b62f06c5">
